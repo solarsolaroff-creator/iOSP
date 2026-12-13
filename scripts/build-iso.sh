@@ -24,6 +24,18 @@ mkdir -p "$BUILD"
 cd "$BUILD"
 
 # Always (re)configure so option changes take effect.
+case "$ARCH" in
+    amd64) BOOTLOADERS="syslinux grub-efi" ;;
+    arm64) BOOTLOADERS="grub-efi" ;;
+    *)     BOOTLOADERS="syslinux" ;;
+esac
+
+# --bootloaders exists only in newer live-build (Debian); skip on old Ubuntu lb.
+BL_ARGS=()
+if lb config --help 2>&1 | grep -q -- '--bootloaders'; then
+    BL_ARGS=(--bootloaders "$BOOTLOADERS")
+fi
+
 lb config \
     --mode debian \
     --architectures "$ARCH" \
@@ -43,19 +55,8 @@ lb config \
     --iso-application "iOSP" \
     --iso-publisher "iOSP — iOS Open Source Project" \
     --iso-volume "IOSP" \
-    --memtest none
-
-# Force bootloader config in a way compatible with old & new live-build.
-case "$ARCH" in
-    amd64) BOOTLOADERS="syslinux,grub-efi" ;;
-    arm64) BOOTLOADERS="grub-efi" ;;
-    *)     BOOTLOADERS="syslinux" ;;
-esac
-if [ -f config/binary ]; then
-    sed -i "s/^LB_BOOTLOADERS=.*/LB_BOOTLOADERS=\"$BOOTLOADERS\"/" config/binary || true
-    sed -i "s/^LB_BOOTLOADER=.*/LB_BOOTLOADER=\"$BOOTLOADERS\"/" config/binary || true
-    grep -q '^LB_BOOTLOADERS=' config/binary || echo "LB_BOOTLOADERS=\"$BOOTLOADERS\"" >> config/binary
-fi
+    --memtest none \
+    "${BL_ARGS[@]}"
 
 # Disable live-build's kernel auto-detection (it tries to fetch Contents-*.gz
 # from an old path and fails on bookworm). We install the kernel via the
