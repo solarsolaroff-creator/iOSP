@@ -1,0 +1,13 @@
+#!/bin/sh
+# iOSP session launcher — starts the SpringBoard on a Wayland compositor.
+set -eu
+
+: "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR
+export QT_QPA_PLATFORM=wayland
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+export QT_QPA_PLATFORMTHEME=none
+export SDL_VIDEODRIVER=wayland
+export XDG_SESSION_TYPE=wayland
+
+exec /usr/bin/python3 /opt/iosp/springboard/main.py --hide-cursor "$@"

@@ -1,0 +1,21 @@
+# iOSP kiosk session — Sway (wlroots, Wayland only)
+# Installed to /etc/iosp/sway.conf by scripts/build-iso.sh
+
+set $mod Mod4
+
+output * bg #07060F solid_color
+default_border none
+default_floating_border none
+hide_edge_borders both
+gaps inner 0
+gaps outer 0
+focus_follows_mouse no
+xwayland disable
+seat seat0 hide_cursor 1
+
+# the whole session is one client: the SpringBoard
+exec /opt/iosp/bin/iosp-shell
+
+# recovery bindings (no window manager affordances otherwise)
+bindsym $mod+Shift+e exec swaymsg exit
+bindsym $mod+Shift+q kill

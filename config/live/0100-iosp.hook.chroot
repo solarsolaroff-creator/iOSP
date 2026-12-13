@@ -1,0 +1,22 @@
+#!/bin/sh
+# live-build hook: create the kiosk user and enable the shell at boot.
+set -e
+
+if ! id iosp >/dev/null 2>&1; then
+    adduser --disabled-password --gecos "" iosp
+fi
+usermod -aG video,render,input,audio,netdev iosp || true
+passwd -d iosp >/dev/null
+
+chown -R iosp:iosp /opt/iosp
+
+systemctl enable iosp-shell.service
+systemctl set-default graphical.target
+
+# keep one text console for recovery (Ctrl+Alt+F2)
+systemctl enable getty@tty2.service
+
+# nice default: no screen blanking, no cursor over the UI
+cat >/etc/udev/rules.d/99-iosp-backlight.rules <<'EOF'
+# placeholder for stage 7 (backlight / touchscreen calibration)
+EOF

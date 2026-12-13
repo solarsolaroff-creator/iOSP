@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/*.iso
+dist/*.sha256
+assets/fonts/*.ttf
+assets/fonts/*.otf
+.idea/
+.vscode/
+.build/
