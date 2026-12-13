@@ -34,7 +34,6 @@ if [ ! -f "$BUILD/config/binary" ]; then
         --mirror-binary-security "http://security.debian.org/debian-security/" \
         --security true \
         --binary-images iso-hybrid \
-        --bootloaders "$BOOTLOADERS" \
         --bootappend-live "boot=live components quiet loglevel=3" \
         --debian-installer none \
         --apt-recommends false \
