@@ -37,6 +37,13 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin \
             squashfs-tools dosfstools mtools \
             ca-certificates
+          # We install the kernel via package list; disable live-build's
+          # Contents-file auto-detection (broken path for bookworm on old lb).
+          for f in /usr/lib/live/build/chroot_linux-image /usr/lib/live/build/lb_chroot_linux-image; do
+            if [ -f "$f" ]; then
+              sudo sed -i '2i exit 0' "$f"
+            fi
+          done
       - name: Build ISO
         run: |
           chmod +x scripts/*.sh

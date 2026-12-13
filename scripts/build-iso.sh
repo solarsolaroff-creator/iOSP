@@ -13,6 +13,13 @@ command -v lb >/dev/null 2>&1 || {
     exit 1
 }
 
+# Disable live-build kernel auto-detection (broken Contents path on bookworm).
+for _lb in /usr/lib/live/build/chroot_linux-image /usr/lib/live/build/lb_chroot_linux-image; do
+    if [ -f "$_lb" ] && ! grep -q "iOSP: disabled" "$_lb"; then
+        sed -i '2i # iOSP: disabled (kernel installed via package list)\nexit 0' "$_lb" || true
+    fi
+done
+
 mkdir -p "$BUILD"
 cd "$BUILD"
 
@@ -48,6 +55,17 @@ if [ -f config/binary ]; then
     sed -i "s/^LB_BOOTLOADER=.*/LB_BOOTLOADER=\"$BOOTLOADERS\"/" config/binary || true
     grep -q '^LB_BOOTLOADERS=' config/binary || echo "LB_BOOTLOADERS=\"$BOOTLOADERS\"" >> config/binary
 fi
+
+# Disable live-build's kernel auto-detection (it tries to fetch Contents-*.gz
+# from an old path and fails on bookworm). We install the kernel via the
+# package list ourselves.
+for f in config/chroot config/common config/binary; do
+    [ -f "$f" ] || continue
+    sed -i 's/^LB_LINUX_PACKAGES=.*/LB_LINUX_PACKAGES=""/' "$f" || true
+    sed -i 's/^LB_LINUX_FLAVOURS=.*/LB_LINUX_FLAVOURS=""/' "$f" || true
+done
+# Also drop the helper if present (belt and suspenders).
+rm -f config/chroot_linux-image config/bootstrap_linux-image 2>/dev/null || true
 
 # ---------------------------------------------------------------- staging
 rm -rf "$INC"
