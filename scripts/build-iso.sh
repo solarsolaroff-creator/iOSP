@@ -47,7 +47,7 @@ lb config \
 
 # Force bootloader config in a way compatible with old & new live-build.
 case "$ARCH" in
-    amd64) BOOTLOADERS="syslinux" ;;
+    amd64) BOOTLOADERS="syslinux,grub-efi" ;;
     arm64) BOOTLOADERS="grub-efi" ;;
     *)     BOOTLOADERS="syslinux" ;;
 esac
