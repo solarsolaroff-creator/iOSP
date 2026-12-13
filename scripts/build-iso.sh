@@ -16,11 +16,25 @@ command -v lb >/dev/null 2>&1 || {
 if [ ! -f "$BUILD/config/binary" ]; then
     mkdir -p "$BUILD"
     cd "$BUILD"
+
+    BOOTLOADERS="syslinux,grub-efi"
+    case "$ARCH" in
+        arm64) BOOTLOADERS="grub-efi" ;;
+    esac
+
     lb config \
+        --mode debian \
         --architectures "$ARCH" \
         --distribution bookworm \
         --archive-areas "main contrib non-free-firmware" \
+        --mirror-bootstrap "http://deb.debian.org/debian/" \
+        --mirror-chroot "http://deb.debian.org/debian/" \
+        --mirror-chroot-security "http://security.debian.org/debian-security/" \
+        --mirror-binary "http://deb.debian.org/debian/" \
+        --mirror-binary-security "http://security.debian.org/debian-security/" \
+        --security true \
         --binary-images iso-hybrid \
+        --bootloaders "$BOOTLOADERS" \
         --bootappend-live "boot=live components quiet loglevel=3" \
         --debian-installer none \
         --apt-recommends false \
@@ -56,8 +70,14 @@ lb build
 
 mkdir -p "$ROOT/dist"
 OUT="$ROOT/dist/iosp-$ARCH-$(date +%Y%m%d).iso"
-cp "$BUILD"/live-image-*.hybrid.iso "$OUT"
-sha256sum "$OUT" | tee "$OUT.sha256"
+ISO=$(ls "$BUILD"/live-image-*.hybrid.iso "$BUILD"/live-image-*.iso "$BUILD"/*.iso 2>/dev/null | head -1)
+if [ -z "$ISO" ]; then
+    echo "ISO not found in $BUILD" >&2
+    ls -la "$BUILD" >&2 || true
+    exit 1
+fi
+cp "$ISO" "$OUT"
+( cd "$ROOT/dist" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
 
 cat <<EOF
 
