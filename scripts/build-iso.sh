@@ -32,6 +32,8 @@ if [ ! -f "$BUILD/config/binary" ]; then
         --mirror-binary "http://deb.debian.org/debian/" \
         --security false \
         --binary-images iso-hybrid \
+        --linux-packages "linux-image" \
+        --linux-flavours "$ARCH" \
         --bootappend-live "boot=live components quiet loglevel=3" \
         --debian-installer none \
         --apt-recommends false \
