@@ -29,10 +29,8 @@ if [ ! -f "$BUILD/config/binary" ]; then
         --archive-areas "main contrib non-free-firmware" \
         --mirror-bootstrap "http://deb.debian.org/debian/" \
         --mirror-chroot "http://deb.debian.org/debian/" \
-        --mirror-chroot-security "http://security.debian.org/debian-security/" \
         --mirror-binary "http://deb.debian.org/debian/" \
-        --mirror-binary-security "http://security.debian.org/debian-security/" \
-        --security true \
+        --security false \
         --binary-images iso-hybrid \
         --bootappend-live "boot=live components quiet loglevel=3" \
         --debian-installer none \
