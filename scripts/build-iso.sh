@@ -13,34 +13,40 @@ command -v lb >/dev/null 2>&1 || {
     exit 1
 }
 
-if [ ! -f "$BUILD/config/binary" ]; then
-    mkdir -p "$BUILD"
-    cd "$BUILD"
+mkdir -p "$BUILD"
+cd "$BUILD"
 
-    BOOTLOADERS="syslinux,grub-efi"
-    case "$ARCH" in
-        arm64) BOOTLOADERS="grub-efi" ;;
-    esac
+# Always (re)configure so option changes take effect.
+lb config \
+    --mode debian \
+    --architectures "$ARCH" \
+    --distribution bookworm \
+    --archive-areas "main contrib non-free-firmware" \
+    --mirror-bootstrap "http://deb.debian.org/debian/" \
+    --mirror-chroot "http://deb.debian.org/debian/" \
+    --mirror-binary "http://deb.debian.org/debian/" \
+    --security false \
+    --binary-images iso-hybrid \
+    --linux-packages "linux-image" \
+    --linux-flavours "$ARCH" \
+    --bootappend-live "boot=live components quiet loglevel=3 systemd.show_status=0 hostname=iosp username=iosp" \
+    --debian-installer none \
+    --apt-recommends false \
+    --iso-application "iOSP" \
+    --iso-publisher "iOSP — iOS Open Source Project" \
+    --iso-volume "IOSP" \
+    --memtest none
 
-    lb config \
-        --mode debian \
-        --architectures "$ARCH" \
-        --distribution bookworm \
-        --archive-areas "main contrib non-free-firmware" \
-        --mirror-bootstrap "http://deb.debian.org/debian/" \
-        --mirror-chroot "http://deb.debian.org/debian/" \
-        --mirror-binary "http://deb.debian.org/debian/" \
-        --security false \
-        --binary-images iso-hybrid \
-        --linux-packages "linux-image" \
-        --linux-flavours "$ARCH" \
-        --bootappend-live "boot=live components quiet loglevel=3" \
-        --debian-installer none \
-        --apt-recommends false \
-        --iso-application "iOSP" \
-        --iso-publisher "iOSP — iOS Open Source Project" \
-        --iso-volume "IOSP" \
-        --memtest none
+# Force bootloader config in a way compatible with old & new live-build.
+case "$ARCH" in
+    amd64) BOOTLOADERS="syslinux" ;;
+    arm64) BOOTLOADERS="grub-efi" ;;
+    *)     BOOTLOADERS="syslinux" ;;
+esac
+if [ -f config/binary ]; then
+    sed -i "s/^LB_BOOTLOADERS=.*/LB_BOOTLOADERS=\"$BOOTLOADERS\"/" config/binary || true
+    sed -i "s/^LB_BOOTLOADER=.*/LB_BOOTLOADER=\"$BOOTLOADERS\"/" config/binary || true
+    grep -q '^LB_BOOTLOADERS=' config/binary || echo "LB_BOOTLOADERS=\"$BOOTLOADERS\"" >> config/binary
 fi
 
 # ---------------------------------------------------------------- staging
@@ -48,7 +54,7 @@ rm -rf "$INC"
 mkdir -p "$INC/opt/iosp"
 cp -a "$ROOT/src/springboard" "$INC/opt/iosp/springboard"
 find "$INC/opt/iosp" -name '__pycache__' -prune -exec rm -rf {} +
-[ -d "$ROOT/assets/fonts" ] && cp -a "$ROOT/assets" "$INC/opt/iosp/" || true
+[ -d "$ROOT/assets" ] && cp -a "$ROOT/assets" "$INC/opt/iosp/" || true
 
 install -Dm755 "$ROOT/config/sway/iosp-session"      "$INC/opt/iosp/bin/iosp-shell"
 install -Dm644 "$ROOT/config/sway/config"            "$INC/etc/iosp/sway.conf"
@@ -57,8 +63,9 @@ install -Dm644 "$ROOT/config/systemd/iosp-shell.service" \
 install -Dm644 "$ROOT/config/systemd/autologin.conf" \
     "$INC/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 
-install -Dm644 "$ROOT/config/live/packages.list.chroot" \
-    "$BUILD/config/package-lists/iosp.list.chroot"
+# write package list and swap kernel name per arch
+sed "s/^linux-image-amd64$/linux-image-$ARCH/" \
+    "$ROOT/config/live/packages.list.chroot" > "$BUILD/config/package-lists/iosp.list.chroot"
 mkdir -p "$BUILD/config/hooks/normal"
 install -m755 "$ROOT/config/live/0100-iosp.hook.chroot" \
     "$BUILD/config/hooks/normal/0100-iosp.hook.chroot"

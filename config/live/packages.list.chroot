@@ -1,24 +1,43 @@
-python3
-python3-pyqt6
-qt6-wayland
-qt6-qpa-plugins
-libqt6svg6
-fonts-inter
-fonts-dejavu-core
-fonts-noto-color-emoji
+# live system
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+
+# kernel/firmware
+linux-image-amd64
+firmware-linux-free
+
+# wayland kiosk
 sway
 cage
 seatd
 dbus
 dbus-user-session
+xwayland
+
+# python + qt6 shell
+python3
+python3-pyqt6
+python3-pyqt6.qtsvg
+qt6-wayland
+qt6-qpa-plugins
+libqt6svg6
+
+# fonts
+fonts-inter
+fonts-dejavu-core
+fonts-noto-color-emoji
+
+# audio / media basics
 pipewire
 pipewire-pulse
 wireplumber
 alsa-utils
+
+# system
 network-manager
 sudo
 ca-certificates
 mesa-utils
 libgl1-mesa-dri
-linux-image-amd64
-firmware-linux-free

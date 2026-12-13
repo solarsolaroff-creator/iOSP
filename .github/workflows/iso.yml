@@ -32,9 +32,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            live-build xorriso isolinux syslinux-common \
-            squashfs-tools debootstrap dosfstools mtools \
-            debian-archive-keyring
+            live-build debootstrap debian-archive-keyring \
+            xorriso isolinux syslinux syslinux-common syslinux-utils \
+            grub-pc-bin grub-efi-amd64-bin \
+            squashfs-tools dosfstools mtools \
+            ca-certificates
       - name: Build ISO
         run: |
           chmod +x scripts/*.sh
