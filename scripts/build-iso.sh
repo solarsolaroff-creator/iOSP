@@ -39,6 +39,7 @@ lb config \
     --bootappend-live "boot=live components quiet loglevel=3 systemd.show_status=0 hostname=iosp username=iosp" \
     --debian-installer none \
     --apt-recommends false \
+    --apt-indices false \
     --iso-application "iOSP" \
     --iso-publisher "iOSP — iOS Open Source Project" \
     --iso-volume "IOSP" \

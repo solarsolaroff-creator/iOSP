@@ -20,3 +20,8 @@ systemctl enable getty@tty2.service || true
 cat >/etc/udev/rules.d/99-iosp-backlight.rules <<'EOF'
 # placeholder for stage 7 (backlight / touchscreen calibration)
 EOF
+
+# shrink image
+apt-get clean || true
+rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+

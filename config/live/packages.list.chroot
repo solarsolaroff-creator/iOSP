@@ -4,17 +4,14 @@ live-config
 live-config-systemd
 systemd-sysv
 
-# kernel/firmware
+# kernel/firmware (minimal)
 linux-image-amd64
-firmware-linux-free
 
-# wayland kiosk
-sway
+# wayland kiosk (cage only, no sway)
 cage
 seatd
 dbus
 dbus-user-session
-xwayland
 
 # python + qt6 shell
 python3
@@ -23,21 +20,15 @@ python3-pyqt6.qtsvg
 qt6-wayland
 qt6-qpa-plugins
 libqt6svg6
+libqt6opengl6
 
-# fonts
-fonts-inter
+# fonts (small)
 fonts-dejavu-core
-fonts-noto-color-emoji
 
-# audio / media basics
-pipewire
-pipewire-pulse
-wireplumber
-alsa-utils
+# graphics
+libgl1-mesa-dri
+libgles2
 
 # system
-network-manager
 sudo
 ca-certificates
-mesa-utils
-libgl1-mesa-dri
