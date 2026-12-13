@@ -28,32 +28,34 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install live-build
+
+      - name: Build ISO in Debian 12 container
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            live-build debootstrap debian-archive-keyring \
-            xorriso isolinux syslinux syslinux-common syslinux-utils \
-            grub-pc-bin grub-efi-amd64-bin \
-            squashfs-tools dosfstools mtools \
-            ca-certificates
-          # We install the kernel via package list; disable live-build's
-          # Contents-file auto-detection (broken path for bookworm on old lb).
-          for f in /usr/lib/live/build/chroot_linux-image /usr/lib/live/build/lb_chroot_linux-image; do
-            if [ -f "$f" ]; then
-              sudo sed -i '2i exit 0' "$f"
-            fi
-          done
-      - name: Build ISO
-        run: |
-          chmod +x scripts/*.sh
-          sudo ./scripts/build-iso.sh amd64
+          docker run --rm --privileged \
+            -v "$PWD:/src" \
+            -w /src \
+            debian:bookworm \
+            bash -lc '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap debian-archive-keyring \
+                xorriso isolinux syslinux-common \
+                grub-pc-bin grub-efi-amd64-bin \
+                squashfs-tools dosfstools mtools \
+                ca-certificates
+              chmod +x scripts/*.sh
+              ./scripts/build-iso.sh amd64
+            '
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: iosp-amd64-iso
           path: dist/*
           if-no-files-found: error
+
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
